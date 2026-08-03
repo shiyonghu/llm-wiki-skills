@@ -20,13 +20,13 @@ Before working, read [references/style-guide.md](references/style-guide.md).
    - Build a small glossary from metadata and show notes: host names, book/app names, English acronyms, recurring terms, and likely ASR trouble spots.
    - Save downloaded audio beside the requested output or in the user's target folder.
 
-2. Reuse or create a durable ASR cache.
+2. Reuse or create an ASR checkpoint.
    - First look for a matching cached ASR JSON and metadata file for the same audio, model, language, skip length, max length, and prompt.
    - Prefer local `mlx-whisper` with `mlx-community/whisper-large-v3-turbo` on Apple Silicon when no matching cache exists.
    - Keep the ASR backend swappable, but do not switch to cloud ASR unless the user asks or local ASR is unavailable.
    - Use `language="zh"` for Mandarin-heavy Chinese podcasts.
    - Use an initial prompt/glossary that requests Simplified Chinese, original wording, filler cleanup, punctuation, no music lyrics, and known proper nouns.
-   - Save ASR segment JSON and metadata permanently before article formatting. Do not delete these cache files during cleanup.
+   - Save ASR segment JSON and metadata before article formatting. Keep them through every formatting and editorial retry so later passes never rerun Whisper.
    - For long audio, chunk into 15-30 minute pieces only when needed for ASR stability, then save or merge the resulting checkpoint JSON.
 
 3. Convert raw ASR into article-style Markdown.
@@ -43,7 +43,9 @@ Before working, read [references/style-guide.md](references/style-guide.md).
    - Scan the first page and tail of the file.
    - Scan around each heading and adjust paragraph placement when the surrounding sentences belong more naturally to the previous or next section.
    - Search for timestamp markers like `[12:34]`, intro music lyrics, and raw filler.
-   - Keep durable ASR cache JSON/metadata. Remove temporary chunks, virtualenvs, and scratch drafts unless the user asks to keep them.
+   - Keep the downloaded audio and final Markdown.
+   - After the final Markdown is verified, remove every other task-created artifact, including chapter metadata, ASR `.asr.json`/`.meta.json`, temporary chunks, virtualenvs, scratch drafts, partial downloads, and hidden working files or directories.
+   - Do not remove the ASR checkpoint before transcription and editorial work are complete. At the end, inspect the target folder including hidden files and confirm that this task retained only the audio and final Markdown.
 
 ## Tooling
 
@@ -59,7 +61,7 @@ Use a local venv near the working folder for temporary transcription dependencie
 
 Resolve the helper path relative to this `SKILL.md`; in examples, replace `<skill-dir>` with this skill's installed or repository directory.
 
-Run a full transcription with durable ASR cache:
+Run a full transcription with a reusable ASR checkpoint:
 
 ```bash
 python <skill-dir>/scripts/transcribe_podcast_article.py \
@@ -72,7 +74,7 @@ python <skill-dir>/scripts/transcribe_podcast_article.py \
   --language zh
 ```
 
-The helper reuses a matching cache on later runs. Cache files are named from audio stem, model, language, skip/max settings, and prompt hash, with adjacent `.asr.json` and `.meta.json` files.
+The helper reuses a matching checkpoint throughout transcription and editing. Cache files are named from audio stem, model, language, skip/max settings, and prompt hash, with adjacent `.asr.json` and `.meta.json` files. Remove them only after the final Markdown is verified.
 
 Format an existing Whisper JSON checkpoint:
 
@@ -116,7 +118,7 @@ Use the style guide as the source of truth. The most important rules are:
 | Over-editing into a summary | Preserve wording; clean delivery, not meaning. |
 | Letting a heading split setup from content | Move transition/setup sentences into the section they introduce. |
 | Re-transcribing when polishing failed | Reuse cached ASR JSON and redo only formatting/editorial passes. |
-| Deleting ASR cache with scratch files | Keep durable `.asr.json`/`.meta.json`; clean only temp chunks, venvs, and drafts. |
+| Deleting ASR before editing is complete | Reuse `.asr.json`/`.meta.json` through every retry, then remove them during final cleanup. |
 | Ignoring official chapters | Use chapters as first-choice section boundaries, then adjust by transcript flow. |
 
 ## Test Prompts
