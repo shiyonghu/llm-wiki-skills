@@ -14,7 +14,7 @@ Turn spoken podcast audio into a readable article transcript. Preserve what the 
 ## Clean
 
 - Add punctuation: `，。？！：；、（）《》“”`.
-- Split long ASR runs into short paragraphs.
+- Rebuild paragraphs by logical theme, not length or ASR segment boundaries.
 - Add Markdown headings for topic changes.
 - Review heading boundaries after drafting: headings should not split a sentence, detach transition/setup sentences from the section they introduce, or leave orphaned fragments before or after the heading.
 - Collapse verbal spelling and word explanations:
@@ -25,6 +25,18 @@ Turn spoken podcast audio into a readable article transcript. Preserve what the 
   - repeated `那个那个`, `这个这个`
   - false starts that do not add meaning
 - Remove repeated oral scaffolding when it is purely mechanical, but keep wording around it.
+
+## Paragraphs
+
+Treat paragraphing as a semantic editing pass. First map the sequence of ideas in a section, then place breaks where the speaker changes the subject or the function of the discussion.
+
+- Keep one logical theme and its supporting explanation, evidence, examples, and conclusion together. A coherent paragraph may be long.
+- Start a new paragraph when the speaker introduces a new factor, list item, argument, mechanism, recommendation group, or clearly signaled topic.
+- Put transition language such as `然后呢再说到……`, `接下来一个因素……`, or `讲完了……` at the start of the new paragraph. Never leave the first sentence of a new theme at the end of the previous paragraph.
+- Keep a question with its answer and a setup sentence with the explanation it introduces unless either begins a genuinely separate subtopic.
+- After drafting, assign each paragraph a short label. Split it if it needs two unrelated labels; merge adjacent fragments if they share one label.
+
+For example, a summary that announces `光、酒精和温度` should have a short overview paragraph, followed by separate logical blocks for blue light, alcohol, and temperature. Blue light may then divide into mechanism, recommendations, and consequences. The sentence that introduces alcohol belongs to the alcohol paragraph, not the end of the blue-light paragraph.
 
 ## Metadata and Glossary
 
@@ -57,6 +69,8 @@ When official chapters exist, use them as the default article-pass units. Polish
 
 ## Punctuation Heuristics for Mandarin ASR
 
+- Reconstruct sentences from syntax and meaning; do not treat Whisper segment boundaries or pauses as sentence endings.
+- Join fragments that form one grammatical sentence, especially dependent clauses beginning or ending with `因为`, `所以`, `如果`, `但是`, `而且`, or `就是`.
 - Use `。` when a complete thought ends.
 - Use `？` for rhetorical and explicit questions.
 - Use `：` before examples, lists, and quoted internal thoughts.
