@@ -35,6 +35,7 @@ Before working, read [references/style-guide.md](references/style-guide.md).
    - Then use Codex/cloud reasoning for the human-quality editorial pass following the style guide. Avoid a slow local LLM polish pass unless cloud reasoning is unavailable or the user asks for local-only processing.
    - Do not leave timestamps in the final article unless the user explicitly asks for them.
    - Prefer official episode chapters as the article-pass units. If chapters are absent, split by clear spoken signposts or topic shifts.
+   - Do a dedicated semantic paragraph pass before punctuation polish. Group each paragraph around one logical theme, not a character limit or ASR segment boundary; move transition sentences to the new topic they introduce.
    - Add headings based on official episode chapters, RSS show notes, or topic shifts in the transcript.
    - Review paragraph and heading boundaries after placing headings. Do not let a heading split a sentence, separate a setup sentence from the section it introduces, or leave orphaned fragments before/after a heading.
 
@@ -42,6 +43,7 @@ Before working, read [references/style-guide.md](references/style-guide.md).
    - Confirm the Markdown exists in the requested folder.
    - Scan the first page and tail of the file.
    - Scan around each heading and adjust paragraph placement when the surrounding sentences belong more naturally to the previous or next section.
+   - Give each paragraph a short mental label. Split paragraphs that need two unrelated labels, merge adjacent fragments with the same label, and confirm that topic transitions begin the new paragraph.
    - Search for timestamp markers like `[12:34]`, intro music lyrics, and raw filler.
    - Keep the downloaded audio and final Markdown.
    - After the final Markdown is verified, remove every other task-created artifact, including chapter metadata, ASR `.asr.json`/`.meta.json`, temporary chunks, virtualenvs, scratch drafts, partial downloads, and hidden working files or directories.
@@ -100,6 +102,7 @@ Use the style guide as the source of truth. The most important rules are:
 
 - Preserve original wording unless removing meaningless filler or collapsing verbal spelling.
 - Add punctuation and paragraph breaks so it reads like a written article.
+- Make paragraph boundaries semantic: keep one logical theme together even when it is long, and never leave the opening of a new theme in the previous paragraph.
 - Do not paraphrase the speaker's ideas into summary prose.
 - Use source metadata and a glossary to protect proper nouns and recurring technical terms.
 - Use official chapters as preferred article-pass boundaries.
