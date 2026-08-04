@@ -329,22 +329,20 @@ def join_text(parts: list[str]) -> str:
 def render_markdown(title: str, chapters: list[tuple[float, str]], segments: list[dict[str, Any]]) -> str:
     lines: list[str] = [f"# {title}", ""]
     chapter_idx = -1
-    paragraph: list[str] = []
-    paragraph_len = 0
+    chapter_parts: list[str] = []
 
-    def flush() -> None:
-        nonlocal paragraph, paragraph_len
-        if paragraph:
-            text = join_text(paragraph)
+    def flush_chapter() -> None:
+        nonlocal chapter_parts
+        if chapter_parts:
+            text = join_text(chapter_parts)
             if text:
                 lines.append(text)
                 lines.append("")
-        paragraph = []
-        paragraph_len = 0
+        chapter_parts = []
 
     for seg in segments:
         while chapter_idx + 1 < len(chapters) and seg["start"] >= chapters[chapter_idx + 1][0]:
-            flush()
+            flush_chapter()
             chapter_idx += 1
             lines.append(heading(chapters[chapter_idx][1]))
             lines.append("")
@@ -353,12 +351,8 @@ def render_markdown(title: str, chapters: list[tuple[float, str]], segments: lis
             lines.append(heading(chapters[0][1]))
             lines.append("")
 
-        text = seg["text"]
-        if paragraph and paragraph_len + len(text) > 260:
-            flush()
-        paragraph.append(text)
-        paragraph_len += len(text)
-    flush()
+        chapter_parts.append(seg["text"])
+    flush_chapter()
     return "\n".join(lines).rstrip() + "\n"
 
 
