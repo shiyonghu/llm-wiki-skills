@@ -30,7 +30,7 @@ Before working, read [references/style-guide.md](references/style-guide.md).
    - For long audio, chunk into 15-30 minute pieces only when needed for ASR stability, then save or merge the resulting checkpoint JSON.
 
 3. Convert raw ASR into article-style Markdown.
-   - Use `scripts/transcribe_podcast_article.py` as the first-pass helper when practical.
+   - Use `scripts/transcribe_podcast_article.py` as the first-pass helper when practical. It emits one continuous cleaned text block per chapter and deliberately avoids non-semantic, length-based paragraph breaks.
    - Start from cached ASR JSON when available; do not re-transcribe just to retry formatting or polish.
    - Then use Codex/cloud reasoning for the human-quality editorial pass following the style guide. Avoid a slow local LLM polish pass unless cloud reasoning is unavailable or the user asks for local-only processing.
    - Do not leave timestamps in the final article unless the user explicitly asks for them.
